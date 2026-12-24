@@ -2,28 +2,39 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prop board</title>
 <style>
-:root{--bg:#eef3ef;--card:#fff;--ink:#10251b;--soft:#52665b;--line:#c9d6cd;--turf:#146c43;--gold:#f2b705;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1a14;--card:#16261e;--ink:#e8f1ec;--soft:#a3b8ac;--line:#2d4437;--turf:#4cc38a;color-scheme:dark}}
-body{margin:0 auto;max-width:760px;padding:16px;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
-h1{font-size:2rem;margin:0;border-bottom:6px solid var(--gold)}h2{font-size:1.15rem;margin:24px 0 8px}
-input,select,button{font:inherit;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);margin:6px 4px 0 0}
-button{cursor:pointer;border-color:var(--turf);font-weight:600}
-.row{display:flex;gap:10px;background:var(--card);border-bottom:1px solid var(--line);padding:10px}
-.badge{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:700}
-.pct{margin-left:auto;font-size:1.4rem;font-weight:700;color:var(--turf)}small{color:var(--soft);display:block}
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap');
+:root{--bg:#0a0a0a;--card:#161212;--ink:#fff;--soft:#c4b4b4;--line:#4a1b1f;--hot:#e0142c;--sun:#ff3b4e;--head:#000;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0 auto;max-width:900px;padding:14px 14px 190px;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif}
+h1,h2,.pct,nav button,.badge{font-family:'Barlow Condensed',Impact,sans-serif}
+h1{margin:0 0 12px;padding:18px;border-radius:20px;font-size:2.6rem;line-height:1;color:var(--sun);background:repeating-linear-gradient(90deg,transparent 0 38px,#ffffff12 38px 40px),var(--head)}
+h2{font-size:1.5rem;margin:4px 0}small{color:var(--soft);display:block}summary{padding:10px 0;font-weight:600;cursor:pointer}
+input,select,button{font:inherit;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);min-width:0}
+button{cursor:pointer;font-weight:600}button:active{transform:scale(.96)}.go{background:#d50f25;border-color:#d50f25;color:#fff}
+:focus-visible{outline:3px solid var(--sun)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bar>input,.bar>select{flex:1 1 140px}#search{width:100%;margin-top:10px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:900px;margin:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--head)}
+nav button{background:transparent;border:0;color:#fff;font-size:1rem;line-height:1.1;padding:4px;min-height:44px}nav .on{background:#d50f25;color:#fff}
+#out{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}.wide{grid-column:1/-1}
+.card{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px}
+.pick{padding-left:100px;min-height:120px}.top{display:flex;gap:10px;align-items:center;font-weight:600}
+.badge{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--head);color:var(--sun);font-size:1.15rem}
+.pct{position:absolute;left:0;top:0;bottom:0;width:86px;display:grid;place-items:center;font-size:2.3rem;font-weight:800;border-right:3px dashed var(--line)}
+.meter{height:8px;border-radius:9px;background:var(--line);margin:10px 0}.meter i{display:block;height:100%;border-radius:9px;background:var(--hot)}
+ol{padding-left:20px}li{padding:8px 0;border-bottom:1px dashed var(--line)}
 </style></head><body>
-<h1>Prop board</h1>
-<p>Chances are estimates from sportsbook odds with the house cut removed. They are not guarantees.</p>
-<input id="key" type="password" placeholder="The Odds API key"><button id="start">Load sports</button><br>
-<select id="sport" aria-label="Sport"></select><select id="book" aria-label="Betting app">
-<option value="draftkings">DraftKings</option><option value="prizepicks">PrizePicks</option><option value="underdog">Underdog</option><option value="novig">Novig</option></select>
-<button id="games">Load game lines</button><br>
-<select id="game" aria-label="Game for props"></select><button id="props">Add this game’s player props</button>
+<h1>Prop board</h1><small>Estimates from sportsbook odds, not guarantees.</small>
+<details id="setup" open><summary>Setup and games</summary>
+<div class="bar"><input id="key" type="password" placeholder="The Odds API key"><button id="start">Load sports</button></div>
+<div class="bar"><select id="sport" aria-label="Sport"></select><select id="book" aria-label="Betting app">
+<option value="draftkings">DraftKings</option><option value="prizepicks">PrizePicks</option><option value="underdog">Underdog</option><option value="novig">Novig</option></select><button id="games" class="go">Load game lines</button></div>
+<div class="bar"><select id="game" aria-label="Game for props"></select><button id="props">Add player props</button></div></details>
+<input id="search" type="search" placeholder="Search a player or team">
+<nav id="tabs"><button data-t="props" class="on">Best props</button><button data-t="ml">Moneylines</button><button data-t="lines">Spreads/totals</button><button data-t="parlay">Parlays</button><button data-t="big">Big payouts</button><button data-t="td">First TD</button><button data-t="tdp">Prop parlays</button><button data-t="long">19 picks</button><button data-t="e2">Easy 2-man</button><button data-t="e3">Easy 3-man</button><button data-t="e4">Easy 4-man</button><button data-t="e5">Easy 5-man</button><button data-t="e6">Easy 6-man</button></nav>
 <p id="msg" role="status"></p><div id="out"></div>
 <script>
 const $=id=>document.getElementById(id),API='https://api.the-odds-api.com/v4/sports';
 const BOOKS='draftkings,fanduel,betmgm,betrivers,prizepicks,underdog,novig',SHARP=['draftkings','fanduel','betmgm','betrivers'];
-const PROPS={americanfootball_ncaaf:'player_pass_yds,player_rush_yds,player_reception_yds,player_receptions',basketball_wnba:'player_points,player_rebounds,player_assists,player_threes',americanfootball_nfl:'player_pass_yds,player_rush_yds,player_reception_yds,player_receptions',basketball_nba:'player_points,player_rebounds,player_assists,player_threes',baseball_mlb:'batter_hits,batter_total_bases,pitcher_strikeouts',icehockey_nhl:'player_points,player_shots_on_goal'};
+const PROPS={americanfootball_ncaaf:'player_field_goals,player_pass_tds,player_pass_yds,player_rush_yds,player_reception_yds,player_receptions',basketball_wnba:'player_points,player_rebounds,player_assists,player_threes',americanfootball_nfl:'player_field_goals,player_pass_tds,player_pass_yds,player_rush_yds,player_reception_yds,player_receptions',basketball_nba:'player_points,player_rebounds,player_assists,player_threes',baseball_mlb:'batter_hits,batter_total_bases,pitcher_strikeouts',icehockey_nhl:'player_points,player_shots_on_goal'};
 // Outdoor NFL stadiums by home team: latitude, longitude
 const FIELDS={'Baltimore Ravens':[39.28,-76.62],'Buffalo Bills':[42.77,-78.79],'Carolina Panthers':[35.23,-80.85],'Chicago Bears':[41.86,-87.62],'Cincinnati Bengals':[39.10,-84.52],'Cleveland Browns':[41.51,-81.70],'Denver Broncos':[39.74,-105.02],'Green Bay Packers':[44.50,-88.06],'Jacksonville Jaguars':[30.32,-81.64],'Kansas City Chiefs':[39.05,-94.48],'Miami Dolphins':[25.96,-80.24],'New England Patriots':[42.09,-71.26],'New York Giants':[40.81,-74.07],'New York Jets':[40.81,-74.07],'Philadelphia Eagles':[39.90,-75.17],'Pittsburgh Steelers':[40.45,-80.02],'San Francisco 49ers':[37.40,-121.97],'Seattle Seahawks':[47.60,-122.33],'Tampa Bay Buccaneers':[27.98,-82.50],'Tennessee Titans':[36.17,-86.77],'Washington Commanders':[38.91,-76.86]};
 let events=[],picks={},weather={};
@@ -42,33 +53,74 @@ try{const w=await get(`https://api.open-meteo.com/v1/forecast?latitude=${f[0]}&l
 const i=w.hourly.time.indexOf(e.commence_time.slice(0,13)+':00');if(i<0)return;const h=w.hourly,wind=h.wind_speed_10m[i],rain=h.precipitation_probability[i];
 weather[e.id]=`${Math.round(h.temperature_2m[i])}°F, wind ${Math.round(wind)} mph, rain/snow ${rain}%`+(wind>=15||rain>=60?'. Rough weather can hurt passing and kicking':'')}catch(x){}}
 
-function collect(e){const found={};for(const b of e.bookmakers||[])for(const m of b.markets){const groups={};
-for(const o of m.outcomes){const g=(o.description||'')+'|'+(o.point==null?'':Math.abs(o.point));(groups[g]=groups[g]||[]).push(o)}
+function collect(e){for(const b of e.bookmakers||[])for(const m of b.markets){const key=m.key.replace('_alternate','').replace('alternate_',''),alt=key!=m.key,groups={};
+for(const o of m.outcomes){const line=o.point==null?'':key=='spreads'?(o.name==e.home_team?o.point:-o.point):o.point;const g=(o.description||'')+'|'+line;(groups[g]=groups[g]||[]).push(o)}
 for(const g of Object.values(groups)){const total=g.reduce((t,o)=>t+1/dec(o.price),0);
-for(const o of g){const k=[e.id,m.key,o.description||'',o.name,o.point??''].join('|');const p=found[k]=found[k]||{id:k,game:e.id,m:m.key,o,e,probs:[],books:{}};
-p.books[b.key]=o.price;if(SHARP.includes(b.key)&&g.length>1)p.probs.push(1/dec(o.price)/total)}}}
-for(const p of Object.values(found))if(p.probs.length){p.p=p.probs.reduce((a,c)=>a+c)/p.probs.length;picks[p.id]=p}}
+for(const o of g){const k=[e.id,key,o.description||'',o.name,o.point??''].join('|');const p=picks[k]=picks[k]||{id:k,game:e.id,m:key,o,e,fair:{},est:{},books:{}};
+p.books[b.key]=o.price;const all1=key=='player_1st_td'?m.outcomes.reduce((t,x)=>t+1/dec(x.price),0):0;if(!alt)p.main=true;
+if(SHARP.includes(b.key)){if(all1>1)p.fair[b.key]=1/dec(o.price)/all1;else if(g.length>1)p.fair[b.key]=1/dec(o.price)/total;else p.est[b.key]=1/dec(o.price)/1.08}
+const f=Object.values(p.fair),v=f.length?f:Object.values(p.est);p.rough=!f.length;if(v.length)p.p=v.reduce((x,y)=>x+y)/v.length}}}}
 
 const label=p=>{const o=p.o,pt=o.point;if(p.m=='h2h')return o.name+' to win';if(p.m=='spreads')return o.name+' '+(pt>0?'+':'')+pt;
-return (o.description||'Game total')+' '+o.name+' '+pt+(o.description?' '+p.m.replace(/^(player|batter|pitcher)_/,'').replace(/_/g,' '):'')};
+if(p.m=='player_1st_td')return o.description+' first touchdown';if(p.m=='player_anytime_td')return o.description+' anytime touchdown';return (o.description||'Game total')+' '+o.name+' '+pt+(o.description?' '+p.m.replace(/^(player|batter|pitcher)_/,'').replace(/_/g,' '):'')};
 const initials=s=>s.split(' ').map(w=>w[0]).slice(-2).join('');
-function row(title,detail,pct,badge){return `<div class="row"><div class="badge" aria-hidden="true">${esc(badge)}</div><div>${esc(title)}<small>${detail}</small></div><div class="pct">${Math.round(pct*100)}%</div></div>`}
-
-function combos(list,n,start=0,cur=[],out=[]){if(cur.length==n){out.push(cur);return out}
-for(let i=start;i<list.length;i++)if(!cur.some(c=>c.game==list[i].game))combos(list,n,i+1,[...cur,list[i]],out);return out}
-function ticket(legs,book,stakes){const p=legs.reduce((t,l)=>t*l.p,1);const fixed=book=='draftkings'||book=='novig';const pay=legs.reduce((t,l)=>t*dec(l.books[book]),1);
-const money=fixed?stakes.map(s=>`$${s} returns about $${(s*pay).toFixed(0)}`).join(', ')+`. Long-run value per $1: $${(p*pay).toFixed(2)}`:`Only worth it if the app pays more than ${(1/p).toFixed(1)}x`;
-return row(legs.map(label).join(' + '),money,p,legs.length+'L')}
-
-function show(){const book=$('book').value,all=Object.values(picks).filter(p=>book in p.books).sort((a,b)=>b.p-a.p);
-if(!all.length){$('out').innerHTML='<p>No lines for this app yet. Try another app, or add a game’s player props.</p>';return}
-const fixed=book=='draftkings'||book=='novig';
-let h='<h2>Most likely picks</h2>'+all.slice(0,25).map(p=>row(label(p),esc(p.e.away_team+' at '+p.e.home_team)+(fixed?`, odds ${p.books[book]>0?'+':''}${p.books[book]}`:'')+(weather[p.game]?'<br>'+esc(weather[p.game]):''),p.p,initials(p.o.description||(p.m=='totals'?p.o.name:p.o.name)))).join('');
-const two=combos(all.slice(0,20),2).map(l=>({l,p:l[0].p*l[1].p})).sort((a,b)=>b.p-a.p).slice(0,3);
-if(two.length){h+='<h2>Parlays most likely to hit</h2><small>Full-amount tickets at $20, $40 or $50. Losing means losing all of it.</small>'+two.map(t=>ticket(t.l,book,[20,40,50])).join('');
-const long=all.filter(p=>p.p>=.4).sort((a,b)=>fixed?dec(b.books[book])-dec(a.books[book]):a.p-b.p).slice(0,12);const big=combos(long,4).slice(0,3);
-if(big.length)h+='<h2>Bigger payout parlays</h2><small>Long shots. Keep these to $1–5.</small>'+big.map(l=>ticket(l,book,[1,5])).join('')}
-$('out').innerHTML=h}
+let tab='props',legs=2,stake=20,style='safe',skip=0;
+const fixed=()=>['draftkings','novig'].includes($('book').value);
+const odds=a=>(a>0?'+':'')+a;
+function card(p){const b=$('book').value,n=Math.round(p.p*100);return `<div class="card pick"><div class="top"><div class="badge" aria-hidden="true">${esc(initials(p.o.description||p.o.name))}</div><div>${esc(label(p))}<small>${esc(p.e.away_team+' at '+p.e.home_team)}</small></div><div class="pct">${n}%</div></div><div class="meter"><i style="width:${n}%"></i></div><small>${fixed()?'Odds '+odds(p.books[b]):'Check the line in your app'}${p.m=='player_1st_td'&&fixed()?`<br>$5 returns about $${Math.round(5*dec(p.books[b]))}, $10 about $${Math.round(10*dec(p.books[b]))}`:''}${weather[p.game]?'<br>'+esc(weather[p.game]):''}</small></div>`}
+const choose=(id,text,vals,cur,name)=>`<select id="${id}" aria-label="${text}">${vals.map(v=>`<option value="${v}"${v==cur?' selected':''}>${name(v)}</option>`).join('')}</select>`;
+function parlay(all){const b=$('book').value;let pool=all;
+if(style=='big')pool=all.filter(p=>p.p>=.4).sort((x,y)=>fixed()?dec(y.books[b])-dec(x.books[b]):x.p-y.p);
+const used=new Set(),t=[];for(const p of pool.slice(skip).concat(pool.slice(0,skip)))if(t.length<legs&&!used.has(p.game)){used.add(p.game);t.push(p)}
+let h='<div class="card wide"><div class="bar">'+choose('legs','Legs',[2,3,4,5,6],legs,v=>v+' picks')+choose('stake','Bet amount',[1,5,10,20,40,50],stake,v=>'$'+v)+choose('style','Style',['safe','big'],style,v=>v=='safe'?'Most likely':'Bigger payout')+'<button id="next" class="go">Show another</button></div>';
+if(t.length<legs)return h+`<p>Only ${t.length} different games are available. Choose fewer picks or load another sport.</p></div>`;
+const p=t.reduce((a,l)=>a*l.p,1),pay=t.reduce((a,l)=>a*dec(l.books[b]),1);
+h+=`<h2>About ${(p*100).toFixed(p<.1?1:0)}% chance to hit</h2><p>${fixed()?`$${stake} returns about $${(stake*pay).toFixed(0)}. Long-run value of that bet: about $${(stake*p*pay).toFixed(0)}.`:`Worth it only if the app pays more than ${(1/p).toFixed(1)}x.`}</p><small>You would lose the $${stake} about ${Math.round((1-p)*100)} times in 100.</small></div>`;
+return h+t.map(card).join('')}
+let slips=[],kind='any';
+const TYPES={any:['Anytime TD',p=>p.m=='player_anytime_td'&&p.o.name=='Yes'],ptd:['Passing TDs',p=>p.m=='player_pass_tds'&&p.o.name=='Over'],pyd:['Passing yards',p=>p.m=='player_pass_yds'&&p.o.name=='Over'],ryd:['Rushing yards',p=>p.m=='player_rush_yds'&&p.o.name=='Over'],rec:['Receiving yards',p=>p.m=='player_reception_yds'&&p.o.name=='Over'],fg:['Field goals',p=>p.m=='player_field_goals'&&p.o.name=='Over'],under:['Unders',p=>p.o.name=='Under']};
+function best(list,need){const N=200,step=Math.log(need)/N,games={};for(const p of list)(games[p.game]=games[p.game]||[]).push(p);
+let dp=[{lp:0,legs:[]}];for(const opts of Object.values(games)){const next=dp.slice();dp.forEach((c,i)=>{if(!c||c.legs.length>=12)return;
+for(const p of opts){const d=dec(p.books[$('book').value]),j=Math.min(N,i+Math.floor(Math.log(d)/step)),lp=c.lp+Math.log(p.p);if(!next[j]||lp>next[j].lp)next[j]={lp,legs:[...c.legs,p]}}});dp=next}return dp[N]}
+function big(list,goals=[200,1000,5000],min=.1,max=7,head=true){if(!fixed())return '<div class="card wide">PrizePicks and Underdog set their own multipliers, so switch to DraftKings or Novig to see dollar payouts.</div>';
+const b=$('book').value,pool=list.filter(p=>p.p>=min&&dec(p.books[b])>=1.2&&dec(p.books[b])<=max);
+let h=!head?'':'<div class="card wide">'+choose('stake','Bet amount',[1,5,10,20,40,50],stake,v=>'$'+v)+'<small>These are long shots and will almost always lose. Check the real payout in your app before betting.</small></div>';
+for(const goal of goals){const t=best(pool,goal/stake);if(!t){h+=`<div class="card wide">Not enough games loaded for a $${goal} payout at $${stake}.</div>`;continue}
+const pay=Math.round(stake*t.legs.reduce((a,l)=>a*dec(l.books[b]),1)),p=Math.exp(t.lp);
+const lines=t.legs.map(l=>label(l)+' ('+odds(l.books[b])+') - '+l.e.away_team+' at '+l.e.home_team+(l.rough?' [rough estimate]':''));
+slips.push(`$${stake} to return about $${pay}\n`+lines.join('\n'));
+h+=`<div class="card wide"><h2>$${stake} returns about $${pay}</h2><small>About 1 in ${Math.round(1/p)} chance</small><ol>${lines.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><button class="go" data-copy="${slips.length-1}">Copy ticket</button></div>`}
+return h}
+let size=19;
+function long(list){const b=$('book').value,used=new Set(),count={},t=[];
+const pool=list.filter(p=>dec(p.books[b])>=1.1&&(style=='safe'||p.p>=.4&&p.p<=.65)).sort((x,y)=>y.p-x.p);
+for(let round=1;round<=19&&t.length<size;round++)for(const p of pool){const who=p.game+'|'+(p.o.description||(p.m=='totals'?'total':'side'));
+if(t.length<size&&!used.has(who)&&(count[p.game]||0)<round){used.add(who);count[p.game]=(count[p.game]||0)+1;t.push(p)}}
+let h='<div class="card wide"><div class="bar">'+choose('size','Picks',[8,10,12,15,19],size,v=>v+' picks')+choose('stake','Bet amount',[1,5,10,20,40,50],stake,v=>'$'+v)+choose('style','Style',['safe','big'],style,v=>v=='safe'?'Most likely':'Huge payout')+'</div>';
+if(t.length<size)return h+`<p>Only ${t.length} picks available. Add player props for more games or choose fewer picks.</p></div>`;
+const p=t.reduce((a,l)=>a*l.p,1),pay=Math.round(stake*t.reduce((a,l)=>a*dec(l.books[b]),1));
+const head=fixed()?`$${stake} to return up to about $${pay.toLocaleString()}`:`$${stake} on ${size} picks (check your app's payout and pick limit)`;
+const lines=t.map(l=>label(l)+(fixed()?' ('+odds(l.books[b])+')':'')+' - '+l.e.away_team+' at '+l.e.home_team);
+slips.push(head+'\n'+lines.join('\n'));
+return h+`<h2>${esc(head)}</h2><small>Roughly 1 in ${Math.round(1/p).toLocaleString()} chance. Same-game picks change the real odds and payout.</small><ol>${lines.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><button class="go" data-copy="${slips.length-1}">Copy ticket</button></div>`}
+function easy(list,n){const b=$('book').value,pool=list.filter(p=>p.p>=.5&&dec(p.books[b])>=1.3).sort((x,y)=>fixed()?dec(y.books[b])-dec(x.books[b])||y.p-x.p:y.p-x.p),used=new Set();
+let h='<div class="card wide">'+choose('stake','Bet amount',[1,5,10,20,40,50],stake,v=>'$'+v)+'<small>Picks rated 50% or better. Together they are much less likely.</small></div>';
+for(let k=0;k<3;k++){const t=[],games=new Set();for(const p of pool)if(t.length<n&&!games.has(p.game)&&!used.has(p.id)){games.add(p.game);t.push(p)}
+if(t.length<n)return h+(k?'':`<div class="card wide">Not enough games for ${n} picks. Load another sport or add player props.</div>`);t.forEach(p=>used.add(p.id));
+const c=t.reduce((a,l)=>a*l.p,1),head=fixed()?`$${stake} returns about $${Math.round(stake*t.reduce((a,l)=>a*dec(l.books[b]),1))}`:`${n} picks, check the payout in your app`;
+const lines=t.map(l=>label(l)+(fixed()?' ('+odds(l.books[b])+')':'')+' - '+l.e.away_team+' at '+l.e.home_team);slips.push(head+'\n'+lines.join('\n'));
+h+=`<div class="card wide"><h2>${head}</h2><small>About ${Math.round(c*100)}% chance to hit</small><ol>${lines.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><button class="go" data-copy="${slips.length-1}">Copy ticket</button></div>`}
+return h}
+function show(){const b=$('book').value,q2=$('search').value.toLowerCase();
+const every=Object.values(picks).filter(p=>b in p.books&&p.p),all=every.filter(p=>p.main).sort((x,y)=>y.p-x.p);
+slips=[];let h;if(tab[0]=='e'){h=every.length?easy(every,+tab[1]):''}else if(tab=='long'){h=every.length?long(every):''}else if(tab=='tdp'){const [,test]=TYPES[kind];h='<div class="wide bar">'+Object.entries(TYPES).map(([k,t])=>`<button data-k="${k}"${k==kind?' class="go"':''}>${t[0]}</button>`).join('')+'</div>';
+h+=every.length?big(every.filter(test),[200,1000,5000],.05,15):'<div class="card wide">Load game lines, then add player props for several games.</div>'}else if(tab=='td')h=every.filter(p=>p.m=='player_1st_td'&&(label(p)+' '+p.e.away_team+' '+p.e.home_team).toLowerCase().includes(q2)).sort((x,y)=>y.p-x.p).map(card).join('');else if(tab=='big')h=every.length?big(every):'';else if(tab=='parlay')h=all.length?parlay(all):'';
+else h=all.filter(p=>(tab=='ml'?p.m=='h2h':tab=='lines'?p.m=='spreads'||p.m=='totals':!!p.o.description)&&(label(p)+' '+p.e.away_team+' '+p.e.home_team).toLowerCase().includes(q2)).slice(0,40).map(card).join('');
+$('out').innerHTML=h||`<div class="card wide">${!all.length?'Load game lines to see picks.':tab=='td'?'No first touchdown odds yet. Choose a football game under Setup and tap Add player props.':tab=='props'?'No props to show. Pick a game under Setup and tap Add player props.':'Nothing matches.'}</div>`}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;for(const x of $('tabs').children)x.className=x.dataset.t==t?'on':'';show()};
+$('search').oninput=()=>{if(tab=='parlay'||tab=='big'||tab=='tdp'||tab=='long'||tab[0]=='e')$('tabs').children[0].click();else show()};
+$('out').onchange=e=>{const i=e.target.id,v=e.target.value;if(i=='size')size=+v;if(i=='legs')legs=+v;if(i=='stake')stake=+v;if(i=='style')style=v;skip=0;show()};
+$('out').onclick=e=>{const k=e.target.dataset.k;if(k){kind=k;show()}const c=e.target.dataset.copy;if(c!=null)navigator.clipboard.writeText(slips[c]).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Could not copy');if(e.target.id=='next'){skip++;show()}};
 
 $('games').onclick=run(async()=>{const s=$('sport').value;if(!s)throw Error('Load sports first.');
 const d=await get(`${API}/${s}/odds?${q('&bookmakers='+BOOKS+'&markets=h2h,spreads,totals&oddsFormat=american')}`);
@@ -76,8 +128,9 @@ const now=Date.now();events=d.filter(e=>{const t=Date.parse(e.commence_time);ret
 $('game').innerHTML=events.map(e=>`<option value="${esc(e.id)}">${esc(e.away_team+' at '+e.home_team)}</option>`).join('');
 await Promise.all(events.map(addWeather));events.forEach(collect);show();if(!events.length)throw Error('No games for this sport in the next 7 days.')});
 
+const extra=s=>',alternate_spreads,alternate_totals'+(/football|basketball/.test(s)?','+PROPS[s].split(',').filter(m=>m!='player_field_goals').map(m=>m+'_alternate').join(','):'')+(/football/.test(s)?',player_anytime_td,player_1st_td':'');
 $('props').onclick=run(async()=>{const s=$('sport').value,id=$('game').value;if(!id)throw Error('Load game lines first.');if(!PROPS[s])throw Error('This version has props for NFL, college football, NBA, WNBA, MLB and NHL only.');
-collect(await get(`${API}/${s}/events/${id}/odds?${q('&bookmakers='+BOOKS+'&markets='+PROPS[s]+'&oddsFormat=american')}`));show()});
+collect(await get(`${API}/${s}/events/${id}/odds?${q('&bookmakers='+BOOKS+'&markets='+PROPS[s]+extra(s)+'&oddsFormat=american')}`));show()});
 $('book').onchange=show;
 $('sport').onchange=()=>{picks={};events=[];$('game').innerHTML='';$('out').innerHTML=''};
 </script></body></html>
