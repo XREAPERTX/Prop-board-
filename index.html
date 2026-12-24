@@ -26,10 +26,10 @@ ol{padding-left:20px}li{padding:8px 0;border-bottom:1px dashed var(--line)}
 <details id="setup" open><summary>Setup and games</summary>
 <div class="bar"><input id="key" type="password" placeholder="The Odds API key"><button id="start">Load sports</button></div>
 <div class="bar"><select id="sport" aria-label="Sport"></select><select id="book" aria-label="Betting app">
-<option value="draftkings">DraftKings</option><option value="prizepicks">PrizePicks</option><option value="underdog">Underdog</option><option value="novig">Novig</option></select><button id="games" class="go">Load game lines</button></div>
-<div class="bar"><select id="game" aria-label="Game for props"></select><button id="props">Add player props</button></div></details>
-<input id="search" type="search" placeholder="Search a player or team">
-<nav id="tabs"><button data-t="props" class="on">Best props</button><button data-t="ml">Moneylines</button><button data-t="lines">Spreads/totals</button><button data-t="parlay">Parlays</button><button data-t="big">Big payouts</button><button data-t="td">First TD</button><button data-t="tdp">Prop parlays</button><button data-t="long">19 picks</button><button data-t="e2">Easy 2-man</button><button data-t="e3">Easy 3-man</button><button data-t="e4">Easy 4-man</button><button data-t="e5">Easy 5-man</button><button data-t="e6">Easy 6-man</button></nav>
+<option value="draftkings">DraftKings</option><option value="prizepicks">PrizePicks</option><option value="underdog">Underdog</option><option value="novig">Novig</option></select><button id="update" class="go">Update picks</button><button id="games" hidden></button></div>
+<select id="game" hidden></select><button id="props" hidden></button><small id="stamp"></small></details>
+<input id="search" hidden type="search" placeholder="Search a player or team">
+<nav id="tabs"><button data-t="props" class="on">Props</button><button data-t="ml">Moneylines</button><button data-t="lines">Spreads/totals</button><button data-t="un">Unders</button><button data-t="parlay">Parlays</button><button data-t="big">Big payouts</button><button data-t="td">First TD parlays</button><button data-t="tdp">Prop parlays</button><button data-t="long">19 picks</button><button data-t="e2">Easy 2-man</button><button data-t="e3">Easy 3-man</button><button data-t="e4">Easy 4-man</button><button data-t="e5">Easy 5-man</button><button data-t="e6">Easy 6-man</button></nav>
 <p id="msg" role="status"></p><div id="out"></div>
 <script>
 const $=id=>document.getElementById(id),API='https://api.the-odds-api.com/v4/sports';
@@ -111,26 +111,49 @@ const c=t.reduce((a,l)=>a*l.p,1),head=fixed()?`$${stake} returns about $${Math.r
 const lines=t.map(l=>label(l)+(fixed()?' ('+odds(l.books[b])+')':'')+' - '+l.e.away_team+' at '+l.e.home_team);slips.push(head+'\n'+lines.join('\n'));
 h+=`<div class="card wide"><h2>${head}</h2><small>About ${Math.round(c*100)}% chance to hit</small><ol>${lines.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><button class="go" data-copy="${slips.length-1}">Copy ticket</button></div>`}
 return h}
+const FILTER={props:p=>p.o.description,ml:p=>p.m=='h2h',lines:p=>p.m=='spreads'||p.m=='totals',un:p=>p.o.name=='Under',td:p=>p.m=='player_1st_td'};
+function premade(list){if(!list.length)return '';let h='<div class="card wide">'+choose('stake','Bet amount',[1,5,10,20,40,50],stake,v=>'$'+v)+'<small>Ready-made tickets. Bigger payouts mean much lower chances.</small></div>';
+for(const n of [2,3]){const t=[],games=new Set();for(const p of [...list].sort((x,y)=>y.p-x.p))if(t.length<n&&!games.has(p.game)){games.add(p.game);t.push(p)}
+if(t.length<n)continue;const b=$('book').value,c=t.reduce((a,l)=>a*l.p,1),head=`Best ${n}-pick`+(fixed()?`: $${stake} returns about $${Math.round(stake*t.reduce((a,l)=>a*dec(l.books[b]),1))}`:'');
+const lines=t.map(l=>label(l)+' - '+l.e.away_team+' at '+l.e.home_team);slips.push(head+'\n'+lines.join('\n'));
+h+=`<div class="card wide"><h2>${head}</h2><small>About ${Math.round(c*100)}% chance</small><ol>${lines.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><button class="go" data-copy="${slips.length-1}">Copy ticket</button></div>`}
+return h+'<h2 class="wide">Huge payout tickets</h2>'+big(list,[200,1000],.05,15,false)}
 function show(){const b=$('book').value,q2=$('search').value.toLowerCase();
 const every=Object.values(picks).filter(p=>b in p.books&&p.p),all=every.filter(p=>p.main).sort((x,y)=>y.p-x.p);
 slips=[];let h;if(tab[0]=='e'){h=every.length?easy(every,+tab[1]):''}else if(tab=='long'){h=every.length?long(every):''}else if(tab=='tdp'){const [,test]=TYPES[kind];h='<div class="wide bar">'+Object.entries(TYPES).map(([k,t])=>`<button data-k="${k}"${k==kind?' class="go"':''}>${t[0]}</button>`).join('')+'</div>';
-h+=every.length?big(every.filter(test),[200,1000,5000],.05,15):'<div class="card wide">Load game lines, then add player props for several games.</div>'}else if(tab=='td')h=every.filter(p=>p.m=='player_1st_td'&&(label(p)+' '+p.e.away_team+' '+p.e.home_team).toLowerCase().includes(q2)).sort((x,y)=>y.p-x.p).map(card).join('');else if(tab=='big')h=every.length?big(every):'';else if(tab=='parlay')h=all.length?parlay(all):'';
-else h=all.filter(p=>(tab=='ml'?p.m=='h2h':tab=='lines'?p.m=='spreads'||p.m=='totals':!!p.o.description)&&(label(p)+' '+p.e.away_team+' '+p.e.home_team).toLowerCase().includes(q2)).slice(0,40).map(card).join('');
-$('out').innerHTML=h||`<div class="card wide">${!all.length?'Load game lines to see picks.':tab=='td'?'No first touchdown odds yet. Choose a football game under Setup and tap Add player props.':tab=='props'?'No props to show. Pick a game under Setup and tap Add player props.':'Nothing matches.'}</div>`}
+h+=every.length?big(every.filter(test),[200,1000,5000],.05,15):'<div class="card wide">Load game lines, then add player props for several games.</div>'}else if(tab=='big')h=every.length?big(every):'';else if(tab=='parlay')h=all.length?parlay(all):'';
+else{const pool=(tab=='un'||tab=='td'?every:all).filter(FILTER[tab]);h=premade(pool)}
+$('out').innerHTML=h||`<div class="card wide">${!all.length?'Tap Update picks under Setup.':tab=='td'?'No first touchdown odds yet. Choose a football game under Setup and tap Add player props.':tab=='props'||tab=='un'?'Nothing yet. Tap Update picks under Setup.':'Nothing matches.'}</div>`}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;for(const x of $('tabs').children)x.className=x.dataset.t==t?'on':'';show()};
 $('search').oninput=()=>{if(tab=='parlay'||tab=='big'||tab=='tdp'||tab=='long'||tab[0]=='e')$('tabs').children[0].click();else show()};
 $('out').onchange=e=>{const i=e.target.id,v=e.target.value;if(i=='size')size=+v;if(i=='legs')legs=+v;if(i=='stake')stake=+v;if(i=='style')style=v;skip=0;show()};
 $('out').onclick=e=>{const k=e.target.dataset.k;if(k){kind=k;show()}const c=e.target.dataset.copy;if(c!=null)navigator.clipboard.writeText(slips[c]).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Could not copy');if(e.target.id=='next'){skip++;show()}};
 
-$('games').onclick=run(async()=>{const s=$('sport').value;if(!s)throw Error('Load sports first.');
+const loadGames=async()=>{const s=$('sport').value;if(!s)throw Error('Load sports first.');
 const d=await get(`${API}/${s}/odds?${q('&bookmakers='+BOOKS+'&markets=h2h,spreads,totals&oddsFormat=american')}`);
 const now=Date.now();events=d.filter(e=>{const t=Date.parse(e.commence_time);return t>now&&t<now+7*864e5});picks={};weather={};
-$('game').innerHTML=events.map(e=>`<option value="${esc(e.id)}">${esc(e.away_team+' at '+e.home_team)}</option>`).join('');
-await Promise.all(events.map(addWeather));events.forEach(collect);show();if(!events.length)throw Error('No games for this sport in the next 7 days.')});
+$('game').innerHTML=(events.length?'<option value="all">All games</option>':'')+events.map(e=>`<option value="${esc(e.id)}">${esc(e.away_team+' at '+e.home_team)}</option>`).join('');
+await Promise.all(events.map(addWeather));events.forEach(collect);show();if(!events.length)throw Error('No games for this sport in the next 7 days.')};
 
 const extra=s=>',alternate_spreads,alternate_totals'+(/football|basketball/.test(s)?','+PROPS[s].split(',').filter(m=>m!='player_field_goals').map(m=>m+'_alternate').join(','):'')+(/football/.test(s)?',player_anytime_td,player_1st_td':'');
-$('props').onclick=run(async()=>{const s=$('sport').value,id=$('game').value;if(!id)throw Error('Load game lines first.');if(!PROPS[s])throw Error('This version has props for NFL, college football, NBA, WNBA, MLB and NHL only.');
-collect(await get(`${API}/${s}/events/${id}/odds?${q('&bookmakers='+BOOKS+'&markets='+PROPS[s]+extra(s)+'&oddsFormat=american')}`));show()});
+let armed='';
+const loadProps=async()=>{const s=$('sport').value,id=$('game').value;if(!id)throw Error('Load game lines first.');if(!PROPS[s])throw Error('This version has props for NFL, college football, NBA, WNBA, MLB and NHL only.');
+const ids=id=='all'?events.map(e=>e.id):[id],markets=PROPS[s]+extra(s);
+if(id=='all'&&armed!=s){armed=s;throw Error(`All ${ids.length} games can use up to about ${ids.length*markets.split(',').length} credits. Tap Add player props again to continue.`)}
+armed='';let done=0,failed=0,last='';for(const g of ids){$('msg').textContent=`Loading game ${++done} of ${ids.length}…`;
+try{collect(await get(`${API}/${s}/events/${g}/odds?${q('&bookmakers='+BOOKS+'&markets='+markets+'&oddsFormat=american')}`))}catch(e){failed++;last=e.message;if(/key|credits/.test(last))break}}
+show();if(failed)throw Error(`Stopped or skipped some games. ${last}`)};
+const stamp=t=>$('stamp').textContent='Picks saved '+new Date(t).toLocaleString()+'. Odds move, so check your app before betting.';
+function save(){const t=Date.now(),list=Object.values(picks).map(p=>({...p,e:{home_team:p.e.home_team,away_team:p.e.away_team,commence_time:p.e.commence_time}}));
+try{localStorage.setItem('board',JSON.stringify({t,sport:$('sport').value,list,weather}));stamp(t)}catch(e){$('stamp').textContent='Could not save these picks on this phone.'}}
+let asked='';
+$('update').onclick=run(async()=>{const s=$('sport').value;if(!s)throw Error('Paste your key and tap Load sports first.');
+if(asked!=s){asked=s;throw Error('Updating uses credits, often 200 or more for a full NFL week. Tap Update picks again to continue.')}asked='';
+await loadGames();try{if(PROPS[s]&&events.length){$('game').value='all';armed=s;await loadProps()}}finally{save()}});
+async function restore(){let d;try{d=JSON.parse(localStorage.getItem('board'))}catch(e){}
+if($('key').value)await $('start').onclick();if(!d)return;if(d.sport)$('sport').value=d.sport;weather=d.weather||{};picks={};
+for(const p of d.list)if(Date.parse(p.e.commence_time)>Date.now())picks[p.id]=p;stamp(d.t);show()}
+restore();
 $('book').onchange=show;
 $('sport').onchange=()=>{picks={};events=[];$('game').innerHTML='';$('out').innerHTML=''};
 </script></body></html>
